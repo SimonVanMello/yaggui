@@ -31,6 +31,7 @@ import { useEscapeToClose } from './useEscapeToClose';
 import styles from './FileHistory.module.css';
 import common from './Inspect.module.css';
 import own from './LineHistory.module.css';
+import { useInspectBackLabel } from './useInspectBackLabel';
 
 const ROW_HEIGHT = 56;
 /** Rows from the end at which the next page is asked for. */
@@ -168,6 +169,7 @@ export function LineHistoryView({
   request: LineHistoryRequest;
 }) {
   const t = useT();
+  const backLabel = useInspectBackLabel(repoId);
   const now = useNow();
   const lines = useLinesLabel();
   const view = useDiffView();
@@ -292,7 +294,7 @@ export function LineHistoryView({
         <header className={common.toolbar}>
           <Button size="sm" variant="ghost" onClick={close}>
             <Icon name="back" />
-            {t('diff.back')}
+            {backLabel}
             <Kbd shortcut="Escape" />
           </Button>
           <span className={common.spacer} />
@@ -377,7 +379,7 @@ export function LineHistoryView({
         {!query.isPending || cancelled ? (
           <Button size="sm" variant="ghost" onClick={close}>
             <Icon name="back" />
-            {t('diff.back')}
+            {backLabel}
             <Kbd shortcut="Escape" />
           </Button>
         ) : null}

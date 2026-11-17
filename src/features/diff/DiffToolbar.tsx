@@ -29,6 +29,8 @@ interface DiffToolbarProps {
   /** Position in the file list, for "3 / 12". */
   position: { index: number; total: number } | null;
   onBack: () => void;
+  /** Label of the back button; default: the graph. */
+  backLabel?: string;
   onFile: (direction: 1 | -1) => void;
   canPrevious: boolean;
   canNext: boolean;
@@ -58,6 +60,7 @@ export function DiffToolbar({
   preview = false,
   position,
   onBack,
+  backLabel,
   onFile,
   canPrevious,
   canNext,
@@ -71,7 +74,7 @@ export function DiffToolbar({
     <div className={styles.toolbar}>
       <Button size="sm" variant="ghost" className={styles.back} onClick={onBack}>
         <Icon name="back" />
-        {t('diff.back')}
+        {backLabel ?? t('diff.back')}
         <Kbd shortcut="Escape" />
       </Button>
       {file && (

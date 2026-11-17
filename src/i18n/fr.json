@@ -814,6 +814,7 @@
   "diff.binaryChip": "BIN",
   "diff.submoduleChip": "submodule",
   "inspect.action.history": "Historique du fichier",
+  "inspect.backToDiff": "Diff",
   "inspect.action.blame": "Blame",
   "inspect.action.blameAt": "Blame à ce commit",
   "inspect.showInGraph": "Voir dans le graphe",

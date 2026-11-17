@@ -21,6 +21,7 @@ import { errorOf } from './ipcError';
 import { useEscapeToClose } from './useEscapeToClose';
 import styles from './FileHistory.module.css';
 import common from './Inspect.module.css';
+import { useInspectBackLabel } from './useInspectBackLabel';
 
 const ROW_HEIGHT = 56;
 /** Rows from the end at which the next page is asked for. */
@@ -89,6 +90,7 @@ export function FileHistoryView({
   rev: string | null;
 }) {
   const t = useT();
+  const backLabel = useInspectBackLabel(repoId);
   const now = useNow();
   const query = useFileHistory(repoId, path, rev);
   useInspectRefresh(repoId);
@@ -161,6 +163,7 @@ export function FileHistoryView({
           oldPath: selected.oldPath,
         }}
         onClose={close}
+        backLabel={backLabel}
         onSelect={() => undefined}
         stepper={{
           onStep: step,
@@ -195,7 +198,7 @@ export function FileHistoryView({
         )}
         <Button size="sm" variant="ghost" onClick={close}>
           <Icon name="back" />
-          {t('diff.back')}
+          {backLabel}
           <Kbd shortcut="Escape" />
         </Button>
       </div>

@@ -4,13 +4,14 @@
  *
  * Keyed by repository, like `graphNavigation`: a repository is open in one tab at most
  * (F-004), so entry points that only know the repository (sidebar, palette) can open a view.
- * A diff or a conflict opened meanwhile shows over it; `Esc` closes it.
+ * A diff or a conflict opened meanwhile shows over it; `Esc` closes it. A view opened from a
+ * diff replaces that diff and closing it brings the diff back.
  */
 import { create } from 'zustand';
 
 import { useTabsStore } from '../../app/tabs/tabsStore';
 import { closeConflictView } from '../conflicts/conflictViewStore';
-import { closeDiff } from '../diff/diffStore';
+import { closeDiff, openDiff, useDiffStore, type DiffSelection } from '../diff/diffStore';
 import { useRepoSessions } from '../repo/repoSessions';
 
 /** A version of a file to blame: `rev` null is the working tree. */
@@ -56,11 +57,23 @@ export type InspectView =
       path: string | null;
     };
 
-interface InspectState {
-  views: Partial<Record<number, InspectView>>;
+/** The diff a view replaced, reopened when the view closes. */
+interface ReturnTo {
+  tabId: string;
+  diff: DiffSelection;
 }
 
-export const useInspectStore = create<InspectState>(() => ({ views: {} }));
+interface InspectState {
+  views: Partial<Record<number, InspectView>>;
+  returnTo: Partial<Record<number, ReturnTo>>;
+}
+
+export const useInspectStore = create<InspectState>(() => ({ views: {}, returnTo: {} }));
+
+/** Closing the view of `repoId` reopens a diff instead of showing the graph. */
+export function useInspectReturnsToDiff(repoId: number): boolean {
+  return useInspectStore((state) => state.returnTo[repoId] !== undefined);
+}
 
 export function useInspectView(repoId: number): InspectView | undefined {
   return useInspectStore((state) => state.views[repoId]);
@@ -72,11 +85,20 @@ export function inspectViewOf(repoId: number): InspectView | undefined {
 
 function show(repoId: number, view: InspectView): void {
   const tab = useTabsStore.getState().tabs.find((candidate) => candidate.repoId === repoId);
+  const diff = tab ? useDiffStore.getState().open[tab.id] : undefined;
   if (tab) {
     closeDiff(tab.id);
     closeConflictView(tab.id);
   }
-  useInspectStore.setState((state) => ({ views: { ...state.views, [repoId]: view } }));
+  useInspectStore.setState((state) => {
+    // Going from one view to another (history → blame) keeps the diff the first one replaced.
+    const kept = state.views[repoId] === undefined ? undefined : state.returnTo[repoId];
+    const returnTo = tab && diff?.repoId === repoId ? { tabId: tab.id, diff } : kept;
+    return {
+      views: { ...state.views, [repoId]: view },
+      returnTo: { ...state.returnTo, [repoId]: returnTo },
+    };
+  });
 }
 
 export function openFileHistory(repoId: number, path: string, rev: string | null = null): void {
@@ -137,13 +159,21 @@ export function openReflog(repoId: number, reference = 'HEAD'): void {
   show(repoId, { kind: 'reflog', reference });
 }
 
+/** Back to the diff the view replaced, or to the graph. */
 export function closeInspect(repoId: number): void {
-  useInspectStore.setState((state) => ({ views: { ...state.views, [repoId]: undefined } }));
+  const returnTo = useInspectStore.getState().returnTo[repoId];
+  useInspectStore.setState((state) => ({
+    views: { ...state.views, [repoId]: undefined },
+    returnTo: { ...state.returnTo, [repoId]: undefined },
+  }));
+  if (returnTo && useTabsStore.getState().tabs.some((tab) => tab.id === returnTo.tabId)) {
+    openDiff(returnTo.tabId, returnTo.diff);
+  }
 }
 
 // A closed repository forgets its view, like its graph state.
 useRepoSessions.subscribe((state) => {
-  const { views } = useInspectStore.getState();
+  const { views, returnTo } = useInspectStore.getState();
   const closed = Object.keys(views)
     .map(Number)
     .filter((repoId) => {
@@ -151,9 +181,9 @@ useRepoSessions.subscribe((state) => {
       return views[repoId] !== undefined && status !== 'open' && status !== 'opening';
     });
   if (closed.length === 0) return;
+  const open = ([repoId]: [string, unknown]) => !closed.includes(Number(repoId));
   useInspectStore.setState({
-    views: Object.fromEntries(
-      Object.entries(views).filter(([repoId]) => !closed.includes(Number(repoId))),
-    ),
+    views: Object.fromEntries(Object.entries(views).filter(open)),
+    returnTo: Object.fromEntries(Object.entries(returnTo).filter(open)),
   });
 });
