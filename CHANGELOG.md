@@ -9,6 +9,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-11-30
+
+### Fixed
+
+- In the commit graph, a remote branch tracked by several local branches on the same commit now
+  shows its cloud on the branch with the same name (`master` with `origin/master`), not on a
+  branch created from it. (#PR)
+
 ## [0.15.0] - 2026-11-08
 
 ### Added
