@@ -18,7 +18,7 @@ import fileHistoryLight from '../../../../assets/screens/file-history-light.png'
 import blameDark from '../../../../assets/screens/blame-dark.png';
 import blameLight from '../../../../assets/screens/blame-light.png';
 
-File history lists the commits that changed one file, with the diff of each. Blame shows, for every line of a file, the commit that last changed it. Both replace the graph in the repository view; press <kbd>Esc</kbd> or click **Graph** to go back.
+File history lists the commits that changed one file, with the diff of each. Blame shows, for every line of a file, the commit that last changed it. Both replace the graph in the repository view; press <kbd>Esc</kbd> or click **Graph** to go back. Opened from a file's diff, they replace that diff instead: the button reads **Diff** and brings it back, also after going from the history to the blame.
 
 ## Open the history of a file
 
@@ -51,11 +51,11 @@ The right side shows the selected commit's change to this file, compared with it
 
 The newest commit is selected when the view opens. To move:
 
-| Key                                                                                                | Action                               |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>                                      | Move in the list (when it has focus) |
-| <kbd>j</kbd> / <kbd>k</kbd>, or the **Older commit** / **Newer commit** arrows of the diff toolbar | Older / newer commit                 |
-| <kbd>Esc</kbd>                                                                                     | Close the history, back to the graph |
+| Key                                                                                                | Action                                                              |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>                                      | Move in the list (when it has focus)                                |
+| <kbd>j</kbd> / <kbd>k</kbd>, or the **Older commit** / **Newer commit** arrows of the diff toolbar | Older / newer commit                                                |
+| <kbd>Esc</kbd>                                                                                     | Close the history, back to the graph or the diff it was opened from |
 
 The list loads by pages of 500 as you scroll (the count shows `500+` while more remain), so long histories open fast. It updates when branches move.
 
@@ -111,7 +111,7 @@ Each **Blame of the parent** adds a step to a trail: the **Back to** _version_ b
 | Blame of the parent, Show in graph, File history, Copy SHA | Right-click a line                                                                |
 | Select a range of lines                                    | Click, then <kbd>Shift</kbd>-click or <kbd>Shift+↓</kbd> / <kbd>Shift+↑</kbd>     |
 | History of the selected lines                              | **History of lines 10–14** in the **Selected commit** bar or the right-click menu |
-| Back to the graph                                          | <kbd>Esc</kbd> or **Graph**                                                       |
+| Back to the graph (or the diff)                            | <kbd>Esc</kbd> or **Graph**                                                       |
 
 **Show in graph** and **Copy SHA** are disabled on uncommitted lines. The history of selected lines is described in [Line history](../line-history/).
 

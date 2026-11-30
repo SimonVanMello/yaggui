@@ -44,6 +44,7 @@ import { useCssPixels } from './useCssPixels';
 import { useEscapeToClose } from './useEscapeToClose';
 import styles from './Blame.module.css';
 import common from './Inspect.module.css';
+import { useInspectBackLabel } from './useInspectBackLabel';
 
 type TextBlame = Extract<BlameContent, { kind: 'text' }>;
 
@@ -430,6 +431,7 @@ export function BlameView({
   trail: readonly BlameTarget[];
 }) {
   const t = useT();
+  const backLabel = useInspectBackLabel(repoId);
   const locale = useI18nStore((state) => state.locale);
   const query = useBlame(repoId, target);
   useInspectRefresh(repoId);
@@ -498,7 +500,7 @@ export function BlameView({
       <header className={common.toolbar}>
         <Button size="sm" variant="ghost" onClick={close}>
           <Icon name="back" />
-          {t('diff.back')}
+          {backLabel}
           <Kbd shortcut="Escape" />
         </Button>
         {previous && (

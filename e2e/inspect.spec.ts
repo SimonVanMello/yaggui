@@ -65,6 +65,28 @@ for (const { name: theme, colorScheme } of THEMES) {
       await expect(graphRow(page, 0)).toBeVisible();
     });
 
+    test('file history opened from a diff goes back to that diff', async ({ page }) => {
+      await openYaggui(page);
+      await graphRow(page, 2).click();
+      await details(page)
+        .getByRole('option', { name: /\bGraphCanvas\.tsx\b/ })
+        .click();
+      const diff = page.getByRole('region', { name: /^Diff of src\/features\/graph/ });
+      await expect(diff).toBeVisible();
+      await diff.getByRole('button', { name: 'File history' }).click();
+      const view = page.getByRole('region', { name: /^History of src\/features\/graph/ });
+      await expect(view).toBeVisible();
+      const back = view.getByRole('button', { name: 'Diff Esc' });
+      await expect(back).toBeVisible();
+      await capture(page, theme, 'history-from-diff');
+      await back.click();
+      await expect(view).toHaveCount(0);
+      await expect(diff).toBeVisible();
+      // From the reopened diff, `Esc` goes back to the graph as before.
+      await page.keyboard.press('Escape');
+      await expect(graphRow(page, 0)).toBeVisible();
+    });
+
     test('blame: age shades, click selects the commit, blame of the parent', async ({ page }) => {
       await openYaggui(page);
       await commitFileAction(page, / layout\.ts /, /^Blame at this commit$/);

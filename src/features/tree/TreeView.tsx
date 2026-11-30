@@ -38,6 +38,7 @@ import { useTreeListings } from './treeQueries';
 import { TreeFileView } from './TreeFileView';
 import common from '../inspect/Inspect.module.css';
 import styles from './TreeView.module.css';
+import { useInspectBackLabel } from '../inspect/useInspectBackLabel';
 
 const IMAGE = /\.(png|jpe?g|gif|webp|bmp|ico|avif|svg)$/i;
 const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
@@ -172,6 +173,7 @@ export function TreeView({
   path: string | null;
 }) {
   const t = useT();
+  const backLabel = useInspectBackLabel(repoId);
   const locale = useI18nStore((state) => state.locale);
   const [open, setOpen] = useState<ReadonlySet<string>>(
     () => new Set(path === null ? [] : ancestorFolders(path)),
@@ -411,7 +413,7 @@ export function TreeView({
       <header className={common.toolbar}>
         <Button size="sm" variant="ghost" onClick={close}>
           <Icon name="back" />
-          {t('diff.back')}
+          {backLabel}
           <Kbd shortcut="Escape" />
         </Button>
         <span className={common.title}>
