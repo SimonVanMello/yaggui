@@ -31,6 +31,7 @@ import { canResetTo, reflogSelector, splitReflogMessage } from './reflogModel';
 import { useEscapeToClose } from './useEscapeToClose';
 import common from './Inspect.module.css';
 import styles from './Reflog.module.css';
+import { useInspectBackLabel } from './useInspectBackLabel';
 
 const PREFETCH_ROWS = 50;
 
@@ -46,6 +47,7 @@ function actionKind(action: string): string {
  */
 export function ReflogView({ repoId, reference }: { repoId: number; reference: string }) {
   const t = useT();
+  const backLabel = useInspectBackLabel(repoId);
   const locale = useI18nStore((state) => state.locale);
   const now = useNow();
   const rowHeight = useRowHeight();
@@ -280,7 +282,7 @@ export function ReflogView({ repoId, reference }: { repoId: number; reference: s
       <header className={common.toolbar}>
         <Button size="sm" variant="ghost" onClick={close}>
           <Icon name="back" />
-          {t('diff.back')}
+          {backLabel}
           <Kbd shortcut="Escape" />
         </Button>
         <span className={common.title}>

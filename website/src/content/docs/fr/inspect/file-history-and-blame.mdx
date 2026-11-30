@@ -18,7 +18,7 @@ import fileHistoryLight from '../../../../assets/screens/file-history-fr-light.p
 import blameDark from '../../../../assets/screens/blame-fr-dark.png';
 import blameLight from '../../../../assets/screens/blame-fr-light.png';
 
-L’historique d’un fichier liste les commits qui l’ont modifié, avec le diff de chacun. Le blame montre, pour chaque ligne d’un fichier, le commit qui l’a modifiée en dernier. Les deux remplacent le graphe dans la vue du dépôt ; appuyez sur <kbd>Esc</kbd> ou cliquez sur **Graphe** pour y revenir.
+L’historique d’un fichier liste les commits qui l’ont modifié, avec le diff de chacun. Le blame montre, pour chaque ligne d’un fichier, le commit qui l’a modifiée en dernier. Les deux remplacent le graphe dans la vue du dépôt ; appuyez sur <kbd>Esc</kbd> ou cliquez sur **Graphe** pour y revenir. Ouverts depuis le diff d’un fichier, ils remplacent ce diff : le bouton s’appelle alors **Diff** et le rouvre, y compris après être passé de l’historique au blame.
 
 ## Ouvrir l’historique d’un fichier
 
@@ -51,11 +51,11 @@ La partie droite montre la modification que le commit sélectionné apporte à c
 
 Le commit le plus récent est sélectionné à l’ouverture de la vue. Pour vous déplacer :
 
-| Touche                                                                                                                   | Action                                            |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>                                                            | Se déplacer dans la liste (quand elle a le focus) |
-| <kbd>j</kbd> / <kbd>k</kbd>, ou les flèches **Commit plus ancien** / **Commit plus récent** de la barre d’outils du diff | Commit plus ancien / plus récent                  |
-| <kbd>Esc</kbd>                                                                                                           | Fermer l’historique, retour au graphe             |
+| Touche                                                                                                                   | Action                                                                |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>                                                            | Se déplacer dans la liste (quand elle a le focus)                     |
+| <kbd>j</kbd> / <kbd>k</kbd>, ou les flèches **Commit plus ancien** / **Commit plus récent** de la barre d’outils du diff | Commit plus ancien / plus récent                                      |
+| <kbd>Esc</kbd>                                                                                                           | Fermer l’historique, retour au graphe ou au diff d’où il a été ouvert |
 
 La liste se charge par pages de 500 au fil du défilement (le compteur affiche `500+` tant qu’il en reste), si bien que les longs historiques s’ouvrent vite. Elle se met à jour quand des branches bougent.
 
@@ -111,7 +111,7 @@ Chaque **Blame du parent** ajoute une étape à un fil : le bouton **Revenir à
 | Blame du parent, Voir dans le graphe, Historique du fichier, Copier le SHA | Clic droit sur une ligne                                                                      |
 | Sélectionner une plage de lignes                                           | Clic, puis <kbd>Maj</kbd>-clic ou <kbd>Maj+↓</kbd> / <kbd>Maj+↑</kbd>                         |
 | Historique des lignes sélectionnées                                        | **Historique des lignes 10–14** dans la barre **Commit sélectionné** ou le menu du clic droit |
-| Retour au graphe                                                           | <kbd>Esc</kbd> ou **Graphe**                                                                  |
+| Retour au graphe (ou au diff)                                              | <kbd>Esc</kbd> ou **Graphe**                                                                  |
 
 **Voir dans le graphe** et **Copier le SHA** sont désactivés sur les lignes non commitées. L’historique des lignes sélectionnées est décrit dans [Historique de lignes](../line-history/).
 

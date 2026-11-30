@@ -58,25 +58,36 @@ export function displayRefs(
   remoteTags: RemoteTagMap | null = null,
 ): DisplayRef[] {
   const remotes = labels.filter((l) => l.kind === 'remoteBranch');
+  const locals = labels.filter((l) => l.kind === 'localBranch');
   const merged = new Set<string>();
-  const out: DisplayRef[] = [];
-
-  for (const label of labels) {
-    if (label.kind !== 'localBranch') continue;
-    const remote =
-      remotes.find((r) => !merged.has(r.name) && r.name === label.upstream) ??
-      remotes.find((r) => !merged.has(r.name) && sameShortName(r.name, label.name));
-    if (remote) merged.add(remote.name);
-    out.push({
-      key: label.fullName,
-      kind: 'local',
-      name: label.name,
-      text: label.name,
-      isHead: label.isHead,
-      remote: remote?.name ?? null,
-      branch: label.name,
-    });
+  const pairs = new Map<RefLabel, string>();
+  // By strength of the match, not label order: `feat/x` created from `origin/main` tracks it
+  // too, and sorts before `main`, yet `origin/main` belongs to `main`.
+  const passes: ((remote: string, local: RefLabel) => boolean)[] = [
+    (r, l) => r === l.upstream && sameShortName(r, l.name),
+    (r, l) => r === l.upstream,
+    (r, l) => sameShortName(r, l.name),
+  ];
+  for (const matches of passes) {
+    for (const local of locals) {
+      if (pairs.has(local)) continue;
+      const remote = remotes.find((r) => !merged.has(r.name) && matches(r.name, local));
+      if (remote) {
+        merged.add(remote.name);
+        pairs.set(local, remote.name);
+      }
+    }
   }
+
+  const out: DisplayRef[] = locals.map((label) => ({
+    key: label.fullName,
+    kind: 'local',
+    name: label.name,
+    text: label.name,
+    isHead: label.isHead,
+    remote: pairs.get(label) ?? null,
+    branch: label.name,
+  }));
   for (const label of labels) {
     switch (label.kind) {
       case 'localBranch':

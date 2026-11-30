@@ -59,6 +59,8 @@ interface DiffViewProps {
   selection: DiffSelection;
   /** Back to the graph (`Esc`). */
   onClose: () => void;
+  /** Label of the back button when it does not go to the graph. */
+  backLabel?: string;
   /** Opens another file of the same target (`j` / `k`). */
   onSelect: (selection: DiffSelection) => void;
   /**
@@ -77,7 +79,14 @@ interface DiffViewProps {
 }
 
 /** Diff of one file in place of the graph (spec §4): toolbar, notices, code. */
-export function DiffView({ selection, onClose, onSelect, stepper, actions }: DiffViewProps) {
+export function DiffView({
+  selection,
+  onClose,
+  backLabel,
+  onSelect,
+  stepper,
+  actions,
+}: DiffViewProps) {
   const t = useT();
   const { repoId, target, path, oldPath } = selection;
   const view = useDiffView();
@@ -328,6 +337,7 @@ export function DiffView({ selection, onClose, onSelect, stepper, actions }: Dif
           stepper ? stepper.position : files && index >= 0 ? { index, total: files.length } : null
         }
         onBack={onClose}
+        backLabel={backLabel}
         onFile={openFile}
         canPrevious={stepper ? stepper.canPrevious : previous !== null}
         canNext={stepper ? stepper.canNext : next !== null}

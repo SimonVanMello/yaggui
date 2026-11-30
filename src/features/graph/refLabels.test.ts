@@ -48,6 +48,26 @@ describe('displayRefs', () => {
     ]);
   });
 
+  it('gives the upstream to the same-named branch when another branch tracks it too', () => {
+    const refs = displayRefs([
+      local('feat/x', 'origin/main'),
+      local('main', 'origin/main', true),
+      remote('origin/main'),
+    ]);
+    expect(refs.map((r) => [r.name, r.remote])).toEqual([
+      ['main', 'origin/main'],
+      ['feat/x', null],
+    ]);
+  });
+
+  it('prefers an explicit upstream over a same-named remote', () => {
+    const refs = displayRefs([local('a', 'origin/b'), local('b'), remote('origin/b')]);
+    expect(refs.map((r) => [r.name, r.remote])).toEqual([
+      ['a', 'origin/b'],
+      ['b', null],
+    ]);
+  });
+
   it('merges a remote with the same short name when no upstream is set', () => {
     const refs = displayRefs([local('feat/x'), remote('origin/feat/x')]);
     expect(refs).toHaveLength(1);

@@ -96,7 +96,7 @@ Les étiquettes de la colonne de message indiquent quelles références pointent
 | Stash            | Stash, placé sur le commit d’où le stash a été créé. Affiche le message du stash sans le préfixe `On main:` / `WIP on main:` de Git, comme la barre latérale ; survolez-le pour voir `stash@{n}` |
 | HEAD détaché     | Point                                                                                                                                                                                            |
 
-Une branche locale et une branche distante situées sur le même commit partagent une seule étiquette quand la branche distante est l’upstream de la branche locale, ou porte le même nom court (`origin/feat/x` et `feat/x`). L’étiquette porte alors une icône de nuage supplémentaire, nommée d’après le remote.
+Une branche locale et une branche distante situées sur le même commit partagent une seule étiquette quand la branche distante est l’upstream de la branche locale, ou porte le même nom court (`origin/feat/x` et `feat/x`). L’étiquette porte alors une icône de nuage supplémentaire, nommée d’après le remote. Une branche distante ne rejoint qu’une seule branche locale : d’abord celle qui l’a pour upstream et porte le même nom court, puis celle qui l’a pour upstream, puis celle qui porte le même nom court. Une branche créée depuis `origin/main` le suit aussi, mais `origin/main` reste avec `main`.
 
 #### Tags présents sur les remotes
 
