@@ -9,6 +9,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-02
+
+### Fixed
+
+- In the commit details, the list of changed files fills the panel down to the bottom instead of
+  stopping halfway on large commits; the commit information scrolls on its own above it. (#111)
+
 ## [0.15.1] - 2026-11-30
 
 ### Fixed
