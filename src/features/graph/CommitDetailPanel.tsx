@@ -115,7 +115,6 @@ function CommitFiles({ repoId, tabId, sha }: { repoId: number; tabId: string; sh
           rev={file.status === 'deleted' ? `${sha}^` : sha}
         />
       )}
-      fit
     />
   );
 }
@@ -188,7 +187,7 @@ export function CommitDetailPanel({
         busy={busy}
         onReworded={(rewritten) => void source.followSha(rewritten)}
       />
-      <div className={styles.scroll}>
+      <div className={styles.meta}>
         <dl className={styles.facts}>
           <dt>{t('graph.detail.author')}</dt>
           <dd>
@@ -273,6 +272,8 @@ export function CommitDetailPanel({
             {t('tree.action.browse')}
           </Button>
         </div>
+      </div>
+      <div className={styles.files}>
         <CommitFiles repoId={repoId} tabId={tabId} sha={commit.sha} />
       </div>
     </section>
