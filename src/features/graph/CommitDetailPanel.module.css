@@ -53,14 +53,25 @@
   overflow-wrap: anywhere;
 }
 
-.scroll {
+/* Facts scroll on their own, capped so they never squeeze the file list below. */
+.meta {
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: var(--space-4);
+  max-height: 50%;
   min-height: 0;
   padding: var(--space-4);
   overflow: auto;
+}
+
+/* The file list fills the rest of the panel and scrolls (virtualized) inside it. */
+.files {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 .personName {
