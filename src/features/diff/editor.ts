@@ -1,4 +1,4 @@
-import { LanguageDescription, syntaxHighlighting } from '@codemirror/language';
+import { LanguageDescription } from '@codemirror/language';
 import {
   Compartment,
   EditorState,
@@ -21,6 +21,7 @@ import { tagHighlighter, tags } from '@lezer/highlight';
 
 import type { DiffLine, HunkView } from './diffModel';
 import { NO_SPACERS, setSpacers, spacerExtension } from './heightSync';
+import { sideTokens, type RowToken } from './sideHighlight';
 
 /** Which numbers the gutter shows: both (unified) or one side (split columns). */
 export type EditorSide = 'unified' | 'old' | 'new';
@@ -242,6 +243,57 @@ function lineDecorations(config: DiffEditorConfig): Extension {
   );
 }
 
+const setSyntax = StateEffect.define<RowToken[][]>();
+const syntax = StateField.define<RowToken[][] | null>({
+  create: () => null,
+  update: (value, tr) => {
+    for (const effect of tr.effects) if (effect.is(setSyntax)) return effect.value;
+    return value;
+  },
+});
+const tokenMarks = new Map<string, Decoration>();
+function tokenMark(className: string): Decoration {
+  let mark = tokenMarks.get(className);
+  if (!mark) {
+    mark = Decoration.mark({ class: className });
+    tokenMarks.set(className, mark);
+  }
+  return mark;
+}
+
+/** Syntax tokens (see `sideTokens`) of the visible lines only, like `lineDecorations`. */
+const syntaxDecorations = ViewPlugin.define(
+  (view) => {
+    const build = (v: EditorView): DecorationSet => {
+      const tokens = v.state.field(syntax);
+      if (!tokens) return Decoration.none;
+      const ranges = [];
+      const { doc } = v.state;
+      for (const { from, to } of v.visibleRanges) {
+        const last = doc.lineAt(to).number;
+        for (let number = doc.lineAt(from).number; number <= last; number++) {
+          const start = doc.line(number).from;
+          for (const t of tokens[number - 1] ?? [])
+            ranges.push(tokenMark(t.className).range(start + t.from, start + t.to));
+        }
+      }
+      return Decoration.set(ranges, true);
+    };
+    return {
+      decorations: build(view),
+      update(update: ViewUpdate) {
+        if (
+          update.viewportChanged ||
+          update.docChanged ||
+          update.startState.field(syntax) !== update.state.field(syntax)
+        )
+          this.decorations = build(update.view);
+      },
+    };
+  },
+  { decorations: (plugin) => plugin.decorations },
+);
+
 /** Hunk headers change line heights: they must come from the state, not a view plugin. */
 function hunkHeaders(config: DiffEditorConfig, doc: EditorState['doc']): DecorationSet {
   return Decoration.set(
@@ -439,7 +491,6 @@ export function styleNonce(): string | null {
 
 export function createDiffEditor(config: DiffEditorConfig): DiffEditor {
   const text = config.lines.map((line) => line.text).join('\n');
-  const language = new Compartment();
   const wrapping = new Compartment();
   const gutters =
     config.side === 'unified'
@@ -481,8 +532,8 @@ export function createDiffEditor(config: DiffEditorConfig): DiffEditor {
       lineDecorations(config),
       currentLine,
       currentDecoration,
-      language.of([]),
-      syntaxHighlighting(highlighter),
+      syntax,
+      syntaxDecorations,
     ],
   });
   const view = new EditorView({ state, parent: config.parent });
@@ -496,7 +547,8 @@ export function createDiffEditor(config: DiffEditorConfig): DiffEditor {
       if (!description || destroyed()) return;
       const support = await description.load();
       if (destroyed()) return;
-      view.dispatch({ effects: language.reconfigure(support) });
+      const tokens = sideTokens(config.lines, config.side, support.language.parser, highlighter);
+      view.dispatch({ effects: setSyntax.of(tokens) });
     },
     setWrap(wrap) {
       // A minimum width set to line up unwrapped columns would hide the end of wrapped lines.
