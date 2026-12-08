@@ -9,10 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-08
+
 ### Fixed
 
 - Syntax highlighting of diffs no longer goes wrong when a change touches a multi-line construct
-  (a docstring, a block comment): the removed and the added code are highlighted separately.
+  (a docstring, a block comment): the removed and the added code are highlighted separately. (#113)
 
 ## [0.15.2] - 2026-12-02
 
