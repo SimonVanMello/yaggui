@@ -100,6 +100,18 @@
 .commit {
   justify-content: space-between;
   width: 100%;
+  min-width: 0;
+}
+
+/* A long branch name must not widen the panel: the label truncates, the shortcut stays visible. */
+.commitLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.commit > :not(.commitLabel) {
+  flex: none;
 }
 
 .hint {
