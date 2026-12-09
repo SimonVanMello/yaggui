@@ -6375,7 +6375,7 @@ dependencies = [
 
 [[package]]
 name = "yaggui"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "gix",
  "libc",

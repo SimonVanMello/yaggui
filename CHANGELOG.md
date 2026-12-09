@@ -9,6 +9,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.15.4] - 2026-12-09
+
+### Fixed
+
+- A long branch name no longer pushes the commit panel wider than the sidebar: the **Commit on …**
+  button cuts the name short, keeps its shortcut visible, and shows the full label on hover. (#115)
+
 ## [0.15.3] - 2026-12-08
 
 ### Fixed
