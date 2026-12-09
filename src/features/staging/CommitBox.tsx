@@ -248,13 +248,14 @@ export function CommitBox({ repoId, state }: { repoId: number; state: RepoState 
       <Button
         variant="primary"
         className={styles.commit}
+        title={busy ? undefined : label}
         aria-disabled={block !== null}
         aria-describedby={hint ? `commit-hint-${String(repoId)}` : undefined}
         onClick={() => {
           void submit();
         }}
       >
-        {busy ? t('commit.committing') : label}
+        <span className={styles.commitLabel}>{busy ? t('commit.committing') : label}</span>
         {commitShortcut && <Kbd shortcut={commitShortcut} />}
       </Button>
       {hint && (
